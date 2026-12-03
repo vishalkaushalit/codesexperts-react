@@ -5,7 +5,9 @@ export const isProduction = e.NODE_ENV === "production" || e.VERCEL === "1";
 
 for (const key of ["MONGODB_URI", "JWT_SECRET"]) {
   if (isProduction && !e[key]) {
-    throw new Error(`${key} must be set in production (see server/.env.example).`);
+    throw new Error(
+      `${key} must be set in production (see server/.env.example).`,
+    );
   }
 }
 
@@ -13,7 +15,9 @@ export const env = {
   // Optional: falls back to the Vercel production domain, then to the local dev site.
   appUrl: (
     e.APP_URL ??
-    (e.VERCEL_PROJECT_PRODUCTION_URL ? `https://${e.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:5173")
+    (e.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${e.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:5173")
   ).replace(/\/$/, ""),
   appName: "CodesExperts",
   timezone: "Asia/Kolkata",
@@ -35,7 +39,7 @@ export const env = {
     secure: (e.SMTP_SECURE ?? "true") === "true",
     user: e.SMTP_USER ?? "",
     pass: e.SMTP_PASSWORD ?? "",
-    from: e.MAIL_FROM ?? "support@codesexperts.com",
-    adminEmail: e.ADMIN_EMAIL ?? "support@codesexperts.com",
+    from: e.MAIL_FROM ?? "vishalkaushalit@gmail.com",
+    adminEmail: e.ADMIN_EMAIL ?? "vishalkaushalit@gmail.com",
   },
 };

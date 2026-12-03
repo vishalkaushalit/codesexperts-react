@@ -133,7 +133,4 @@ export const resources: Record<string, ResourceDefinition> = {
             return { ...body, page_path: p === '' ? '' : p === '/' ? '/' : '/' + p.replace(/^\/+/, '') };
         },
     },
-
-    enquiries: { table: 'contact', sort: { id: -1 }, readOnly: true },
-    subscribers: { table: 'subscribe', sort: { id: -1 }, readOnly: true },
 };

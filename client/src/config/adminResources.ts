@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Briefcase, Cpu, FileText, FolderTree, Globe, Images, Inbox, Mail, MessageSquareQuote, Tags, LayoutTemplate } from 'lucide-react';
+import { Briefcase, Cpu, FileText, FolderTree, Globe, Images, MessageSquareQuote, Tags, LayoutTemplate } from 'lucide-react';
 
 /**
  * Admin CRUD screens. Each key matches a resource in server/src/resources/definitions.ts.
@@ -144,27 +144,6 @@ export const adminResources: Record<string, ResourceConfig> = {
             { name: 'description', label: 'Quote', type: 'textarea', required: true, max: 1000, full: true },
         ],
     },
-    enquiries: {
-        title: 'Enquiries',
-        singular: 'Enquiry',
-        icon: Inbox,
-        readOnly: true,
-        columns: [
-            { key: 'name', label: 'Name' },
-            { key: 'email', label: 'Email' },
-            { key: 'phone', label: 'Phone' },
-            { key: 'subject', label: 'Subject' },
-            { key: 'message', label: 'Message', wrap: true },
-            { key: 'created_at', label: 'Received', type: 'date' },
-        ],
-    },
-    subscribers: {
-        title: 'Subscribers',
-        singular: 'Subscriber',
-        icon: Mail,
-        readOnly: true,
-        columns: [{ key: 'email', label: 'Email' }, { key: 'created_at', label: 'Subscribed', type: 'date' }],
-    },
     'meta-tags': {
         title: 'Meta Tags',
         singular: 'Meta Tags',
@@ -203,6 +182,5 @@ export const adminResources: Record<string, ResourceConfig> = {
 /** Sidebar groups (same order as the old Laravel admin). */
 export const SIDEBAR: Array<{ heading: string; items: string[] }> = [
     { heading: 'Website content', items: ['logo-slider', 'projects', 'project-categories', 'services', 'web-services', 'web-technologies', 'testimonials', 'policies'] },
-    { heading: 'Leads', items: ['enquiries', 'subscribers'] },
     { heading: 'SEO', items: ['meta-tags'] },
 ];

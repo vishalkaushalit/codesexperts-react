@@ -91,7 +91,7 @@ export default function Home() {
                 />
                 <Decor
                     src={img('icons/marble.webp')}
-                    className="-right-[5%] -bottom-[20%] hidden size-[200px] animate-spin-slower object-contain sm:block xl:size-[250px] 2xl:size-[400px] 3xl:-bottom-[250px] 3xl:size-[500px]"
+                    className="-right-[5%] -bottom-[20%] hidden size-[200px] animate-spin-slower object-contain sm:block xl:size-[250px] 2xl:size-100 3xl:-bottom-[250px] 3xl:size-[500px]"
                 />
                 <Container className="h-full">
                     <div className="mt-6 grid h-full items-center gap-6 md:grid-cols-2">

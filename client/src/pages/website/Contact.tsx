@@ -1,56 +1,42 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
+import { useForm, ValidationError } from '@formspree/react';
 import PageBanner from '../../components/website/PageBanner';
 import { Button, Container, Section, SectionIntro } from '../../components/website/ui';
-import { api, firstErrors } from '../../services/api';
-import { cn, publicAsset } from '../../utils/helpers';
+import { publicAsset } from '../../utils/helpers';
 
-const EMPTY = { contact_name: '', contact_email: '', contact_phone: '', contact_subject: '', contact_message: '' };
+// TODO: replace with your Formspree contact form ID (the part after /f/ in https://formspree.io/f/<id>)
+const CONTACT_FORM_ID = 'mnpvaave';
+
+const EMPTY = { name: '', email: '', phone: '', subject: '', message: '' };
 type Form = typeof EMPTY;
 type Field = keyof Form;
 
-const FIELDS: Array<{ name: Field; label: string; type: string; autoComplete: string }> = [
-    { name: 'contact_name', label: 'Name', type: 'text', autoComplete: 'name' },
-    { name: 'contact_email', label: 'Email', type: 'email', autoComplete: 'email' },
-    { name: 'contact_phone', label: 'Phone', type: 'tel', autoComplete: 'tel' },
-    { name: 'contact_subject', label: 'Subject', type: 'text', autoComplete: 'off' },
+const FIELDS: Array<{ name: Field; label: string; type: string; autoComplete: string; maxLength: number; pattern?: string }> = [
+    { name: 'name', label: 'Name', type: 'text', autoComplete: 'name', maxLength: 255 },
+    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 255 },
+    { name: 'phone', label: 'Phone', type: 'tel', autoComplete: 'tel', maxLength: 20, pattern: '[0-9+\\-\\s]+' },
+    { name: 'subject', label: 'Subject', type: 'text', autoComplete: 'off', maxLength: 255 },
 ];
 
 const fieldBase = 'w-full bg-white p-2.5 text-black outline-offset-2';
 const inputClass = `${fieldBase} rounded-lg`;
 const textareaClass = `${fieldBase} min-h-[150px] rounded-lg`;
+const errorClass = 'mt-1 block text-sm text-red-400';
 
 export default function Contact() {
+    const [state, handleSubmit] = useForm(CONTACT_FORM_ID);
+    // Controlled inputs so we can clear them after a successful submit.
     const [form, setForm] = useState<Form>(EMPTY);
-    const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-    const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
-    const [sending, setSending] = useState(false);
+    const [wasSucceeded, setWasSucceeded] = useState(false);
+
+    // When a submit succeeds, empty the fields once (React's "adjust state while rendering" pattern).
+    if (state.succeeded !== wasSucceeded) {
+        setWasSucceeded(state.succeeded);
+        if (state.succeeded) setForm(EMPTY);
+    }
+
 
     const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [e.target.name]: e.target.value });
-
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-        setSending(true);
-        setErrors({});
-        setStatus(null);
-        try {
-            const res = await api.post<{ message: string }>('/contact', form);
-            setStatus({ ok: true, message: res.message });
-            setForm(EMPTY);
-        } catch (err) {
-            const fieldErrors = firstErrors(err);
-            setErrors(fieldErrors);
-            if (!Object.keys(fieldErrors).length) setStatus({ ok: false, message: (err as Error).message });
-        } finally {
-            setSending(false);
-        }
-    };
-
-    const error = (name: Field) =>
-        errors[name] && (
-            <p id={`${name}-error`} className="mt-1 text-sm text-red-400">
-                {errors[name]}
-            </p>
-        );
 
     return (
         <>
@@ -64,7 +50,7 @@ export default function Contact() {
                             <img src={publicAsset('assets/images/contact_img1.webp')} alt="" className="w-full animate-float motion-reduce:animate-none" />
                         </div>
 
-                        <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-2">
+                        <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-2">
                             {FIELDS.map((f) => (
                                 <div key={f.name}>
                                     <label htmlFor={f.name} className="mb-2 block text-white">
@@ -74,44 +60,45 @@ export default function Contact() {
                                         id={f.name}
                                         name={f.name}
                                         type={f.type}
+                                        required
+                                        maxLength={f.maxLength}
+                                        pattern={f.pattern}
                                         autoComplete={f.autoComplete}
+                                        disabled={state.submitting}
                                         value={form[f.name]}
                                         onChange={update}
-                                        aria-invalid={Boolean(errors[f.name])}
-                                        aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}
-                                        className={cn(inputClass, errors[f.name] && 'ring-2 ring-red-500')}
+                                        className={inputClass}
                                     />
-                                    {error(f.name)}
+                                    <ValidationError prefix={f.label} field={f.name} errors={state.errors} className={errorClass} />
                                 </div>
                             ))}
                             <div className="lg:col-span-2">
-                                <label htmlFor="contact_message" className="mb-2 block text-white">
+                                <label htmlFor="message" className="mb-2 block text-white">
                                     Message
                                 </label>
                                 <textarea
-                                    id="contact_message"
-                                    name="contact_message"
-                                    value={form.contact_message}
+                                    id="message"
+                                    name="message"
+                                    required
+                                    maxLength={1000}
+                                    disabled={state.submitting}
+                                    value={form.message}
                                     onChange={update}
-                                    aria-invalid={Boolean(errors.contact_message)}
-                                    aria-describedby={errors.contact_message ? 'contact_message-error' : undefined}
-                                    className={cn(textareaClass, errors.contact_message && 'ring-2 ring-red-500')}
+                                    className={textareaClass}
                                 />
-                                {error('contact_message')}
+                                <ValidationError prefix="Message" field="message" errors={state.errors} className={errorClass} />
                             </div>
                             <div className="flex justify-center lg:col-span-2">
-                                <Button type="submit" disabled={sending} className="mt-4">
-                                    {sending ? 'Sending…' : 'Submit'}
+                                <Button type="submit" disabled={state.submitting} className="mt-4">
+                                    {state.submitting ? 'Sending…' : 'Submit'}
                                 </Button>
                             </div>
-                            {status && (
-                                <p
-                                    role="status"
-                                    className={cn('rounded-md px-4 py-3 lg:col-span-2', status.ok ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900')}
-                                >
-                                    {status.message}
+                            {state.succeeded && (
+                                <p role="status" className="rounded-md bg-green-100 px-4 py-3 text-green-900 lg:col-span-2">
+                                    Thank you! Your message has been sent. We’ll get back to you soon.
                                 </p>
                             )}
+                            <ValidationError errors={state.errors} className="rounded-md bg-red-100 px-4 py-3 text-red-900 lg:col-span-2 empty:hidden" />
                         </form>
                     </div>
                 </Container>

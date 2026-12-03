@@ -81,14 +81,6 @@ export interface MetaTags {
     canonical_url: string | null;
 }
 
-export interface Enquiry {
-    id: number;
-    name: string;
-    email: string;
-    subject: string | null;
-    created_at: string | null;
-}
-
 export interface User {
     id: number;
     name: string;
@@ -136,6 +128,5 @@ export interface SiteData {
     social: { facebook: string; instagram: string };
 }
 export interface DashboardData {
-    counts: { services: number; projects: number; testimonials: number; enquiries: number; subscribers: number };
-    latestEnquiries: Enquiry[];
+    counts: { services: number; projects: number; testimonials: number };
 }

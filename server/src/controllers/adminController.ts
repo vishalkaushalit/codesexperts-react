@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { collection, noId, one } from '../config/db.ts';
+import { collection, one } from '../config/db.ts';
 import type { Setting } from '../types.ts';
 import { notFound, now } from '../utils/http.ts';
 import { validate } from '../utils/validate.ts';
@@ -7,15 +7,8 @@ import { validate } from '../utils/validate.ts';
 const count = async (name: string) => (await collection(name)).countDocuments();
 
 export async function dashboard(_req: Request, res: Response) {
-    const [services, projects, testimonials, enquiries, subscribers] = await Promise.all(
-        ['services', 'projects', 'testimonial', 'contact', 'subscribe'].map(count),
-    );
-    const latestEnquiries = await (await collection('contact'))
-        .find({}, { projection: { ...noId, id: 1, name: 1, email: 1, subject: 1, created_at: 1 } })
-        .sort({ id: -1 })
-        .limit(5)
-        .toArray();
-    res.json({ counts: { services, projects, testimonials, enquiries, subscribers }, latestEnquiries });
+    const [services, projects, testimonials] = await Promise.all(['services', 'projects', 'testimonial'].map(count));
+    res.json({ counts: { services, projects, testimonials } });
 }
 
 export async function getSettings(_req: Request, res: Response) {

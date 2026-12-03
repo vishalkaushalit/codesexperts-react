@@ -1,9 +1,6 @@
 import type { Request, Response } from 'express';
-import { all, collection, insert, noId, one } from '../config/db.ts';
+import { all, collection, noId, one } from '../config/db.ts';
 import type { MetaTag, Setting } from '../types.ts';
-import { notifyAdmin } from '../utils/mailer.ts';
-import { escapeHtml, now } from '../utils/http.ts';
-import { validate } from '../utils/validate.ts';
 
 export async function home(_req: Request, res: Response) {
     const [testimonials, leftMarquee, rightMarquee] = await Promise.all([
@@ -79,47 +76,4 @@ export async function metaForPath(path: unknown): Promise<MetaTag | null> {
 
 export async function meta(req: Request, res: Response) {
     res.json({ meta: await metaForPath(req.query.path) });
-}
-
-export async function contact(req: Request, res: Response) {
-    const d = validate(req.body, {
-        contact_name: { label: 'name', required: true, max: 255 },
-        contact_email: { label: 'email', required: true, type: 'email', max: 255 },
-        contact_phone: { label: 'phone', required: true, max: 20, pattern: /^[0-9+\-\s]+$/ },
-        contact_subject: { label: 'subject', required: true, max: 255 },
-        contact_message: { label: 'message', required: true, max: 1000 },
-    });
-
-    const stamp = now();
-    await insert('contact', {
-        name: d.contact_name,
-        email: d.contact_email,
-        phone: d.contact_phone,
-        subject: d.contact_subject,
-        message: d.contact_message,
-        created_at: stamp,
-        updated_at: stamp,
-    });
-
-    await notifyAdmin(
-        `New Contact Enquiry: ${d.contact_subject}`,
-        'Hello Admin,<br><br>A new enquiry has been submitted.<br><br>' +
-            `<strong>Name:</strong> ${escapeHtml(d.contact_name)}<br>` +
-            `<strong>Email:</strong> ${escapeHtml(d.contact_email)}<br>` +
-            `<strong>Phone:</strong> ${escapeHtml(d.contact_phone)}<br>` +
-            `<strong>Subject:</strong> ${escapeHtml(d.contact_subject)}<br>` +
-            `<strong>Message:</strong> ${escapeHtml(d.contact_message)}<br><br>Regards,<br>Codes Experts`,
-    );
-    res.json({ message: 'Your Request submitted successfully!' });
-}
-
-export async function subscribe(req: Request, res: Response) {
-    const d = validate(req.body, { email: { required: true, type: 'email', max: 255 } });
-    const stamp = now();
-    await insert('subscribe', { email: d.email, created_at: stamp, updated_at: stamp });
-    await notifyAdmin(
-        'New Subscribe Enquiry',
-        `Hello Admin,<br><br>A new subscribe enquiry has been submitted.<br><br><strong>Email:</strong> ${escapeHtml(d.email)}<br>Regards,<br>Codes Experts`,
-    );
-    res.json({ message: 'Thank you for subscribing!' });
 }

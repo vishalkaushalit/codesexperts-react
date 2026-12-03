@@ -29,8 +29,6 @@ router.get('/projects', handle(pub.projects));
 router.get('/blog', handle(pub.blog));
 router.get('/privacy-policy', handle(pub.privacyPolicy));
 router.get('/meta', handle(pub.meta));
-router.post('/contact', limiter(10), handle(pub.contact));
-router.post('/subscribe', limiter(10), handle(pub.subscribe));
 
 // ---- Auth ----
 router.post('/auth/login', limiter(5), handle(auth.login));

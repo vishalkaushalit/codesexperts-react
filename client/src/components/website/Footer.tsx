@@ -45,7 +45,7 @@ export default function Footer() {
         <footer className="relative isolate overflow-hidden bg-black pt-[70px]">
             <Decor
                 src={publicAsset('assets/images/icons/voilet_bg.webp')}
-                className="-top-[30px] left-0 h-[400px] w-[400px] object-cover sm:top-auto sm:-bottom-[50px] sm:-left-[50px] sm:h-full 3xl:-bottom-[20%] 3xl:left-[10%]"
+                className="-top-[30px] left-0 h-100 w-100 object-cover sm:top-auto sm:-bottom-[50px] sm:-left-[50px] sm:h-full 3xl:-bottom-[20%] 3xl:left-[10%]"
             />
             <Container>
                 <div className="grid grid-cols-2 gap-6 pb-12 lg:grid-cols-4">
@@ -83,8 +83,8 @@ export default function Footer() {
                         <ul className="space-y-2.5 text-sm text-white">
                             <li>
                                 Email:
-                                <a href="mailto:support@codesexperts.com" className={`block ${linkClass}`}>
-                                    support@codesexperts.com
+                                <a href="mailto:vishalkaushalit@gmail.com" className={`block ${linkClass}`}>
+                                    vishalkaushalit@gmail.com
                                 </a>
                             </li>
                             <li>

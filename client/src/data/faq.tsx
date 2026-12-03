@@ -6,7 +6,7 @@ const link = 'text-brand hover:underline';
 const ContactLinks = ({ children }: { children: ReactNode }) => (
     <>
         <a className={link} href="https://codesexperts.com">codesexperts.com</a> or email us at{' '}
-        <a className={link} href="mailto:support@codesexperts.com">support@codesexperts.com</a>
+        <a className={link} href="mailto:vishalkaushalit@gmail.com">vishalkaushalit@gmail.com</a>
         {children}
     </>
 );

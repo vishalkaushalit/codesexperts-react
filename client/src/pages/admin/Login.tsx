@@ -44,7 +44,7 @@ export default function Login() {
             </Link>
             <Card className="w-full max-w-sm p-6 sm:p-8">
                 <h1 className="text-xl font-semibold text-slate-900">Sign in to the admin panel</h1>
-                <p className="mt-1 text-sm text-slate-500">Manage the website content, enquiries and SEO.</p>
+                <p className="mt-1 text-sm text-slate-500">Manage the website content and SEO.</p>
 
                 <form onSubmit={submit} noValidate className="mt-6 space-y-4">
                     <div>
