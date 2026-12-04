@@ -15,7 +15,7 @@ export default function Projects() {
 
     useEffect(() => {
         if (active === displayed) return;
-        // Keep the outgoing projects mounted until the fade finishes. A new selection
+        // Keep the outgoing projects mounted until the fade and zoom finish. A new selection
         // cancels this timer so rapid clicks always settle on the latest category.
         const timer = window.setTimeout(() => setDisplayed(active), 200);
         return () => window.clearTimeout(timer);
@@ -67,8 +67,8 @@ export default function Projects() {
                     <div
                         id="project-panel"
                         className={cn(
-                            'mt-4 flex flex-wrap justify-center gap-6 transition-opacity duration-200 ease-in-out motion-reduce:transition-none',
-                            switching ? 'pointer-events-none opacity-0' : 'opacity-100',
+                            'mt-4 flex origin-top flex-wrap justify-center gap-6 transition-[opacity,scale] duration-200 ease-in-out motion-reduce:scale-100 motion-reduce:transition-none',
+                            switching ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100',
                         )}
                         role="tabpanel"
                         aria-labelledby={`project-tab-${displayed}`}
