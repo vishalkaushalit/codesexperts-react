@@ -1,5 +1,4 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Pause, Play } from 'lucide-react';
 import type { Logo } from '../../types/models';
 import { uploadUrl } from '../../utils/helpers';
 
@@ -17,12 +16,11 @@ export default function LogoSlider({ items }: { items: Logo[] }) {
 
 function LogoRotation({ logos }: { logos: Logo[] }) {
     const [round, setRound] = useState(0);
-    const [paused, setPaused] = useState(false);
     const [hovered, setHovered] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
     const slotCount = Math.min(4, logos.length);
     const canRotate = logos.length > slotCount;
-    const stopped = paused || hovered || reducedMotion;
+    const stopped = hovered || reducedMotion;
 
     useEffect(() => {
         const query = window.matchMedia(REDUCED_MOTION);
@@ -38,12 +36,12 @@ function LogoRotation({ logos }: { logos: Logo[] }) {
     }, [stopped, canRotate]);
 
     return (
-        <div className="mt-10 border-y border-white/10 py-5" role="region" aria-label="Trusted companies">
+        <div className="mt-5 sm:mt-6" role="region" aria-label="Trusted companies">
             {reducedMotion ? (
-                <ul className="grid grid-cols-2 items-center gap-8 py-4 sm:grid-cols-4">
+                <ul className="grid grid-cols-2 items-center gap-4 py-2 sm:grid-cols-4">
                     {logos.map((logo) => (
                         <li key={logo.id} className="flex justify-center">
-                            <img src={uploadUrl(logo.image)} alt={logo.heading} className="h-10 w-full max-w-40 object-contain" />
+                            <img src={uploadUrl(logo.image)} alt={logo.heading} className="h-auto w-auto max-w-full object-contain" />
                         </li>
                     ))}
                 </ul>
@@ -88,19 +86,6 @@ function LogoRotation({ logos }: { logos: Logo[] }) {
                             );
                         })}
                     </div>
-                    {canRotate && (
-                        <div className="mt-2 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={() => setPaused((value) => !value)}
-                                className="inline-flex min-h-10 items-center gap-2 rounded px-3 text-sm text-white/70 transition-colors hover:text-white"
-                                aria-label={paused ? 'Resume logo animation' : 'Pause logo animation'}
-                            >
-                                {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-                                {paused ? 'Resume' : 'Pause'}
-                            </button>
-                        </div>
-                    )}
                 </>
             )}
         </div>

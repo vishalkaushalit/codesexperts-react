@@ -36,14 +36,22 @@
 .logo-slider-grid {
     display: grid;
     grid-template-columns: repeat(var(--logo-mobile-columns), minmax(0, 1fr));
-    column-gap: 2rem;
+    column-gap: 1rem;
 }
 
 .logo-slider-slot {
-    position: relative;
-    height: 6rem;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    padding-block: 0.5rem;
     overflow: hidden;
-    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(transparent, #000 0.5rem, #000 calc(100% - 0.5rem), transparent);
+}
+
+.logo-slider-frame {
+    display: grid;
+    place-items: center;
+    min-width: 0;
 }
 
 .logo-slider-slot,
@@ -53,11 +61,12 @@
 }
 
 .logo-slider-image {
-    position: absolute;
-    inset: 0;
-    width: min(100%, 10rem);
-    height: 2.5rem;
-    margin: auto;
+    /* Keep the original marquee's natural image sizes, scaling only to fit narrow screens.
+       Overlapping grid items reserve the tallest logo's height across every rotation. */
+    grid-area: 1 / 1;
+    width: auto;
+    height: auto;
+    max-width: 100%;
     object-fit: contain;
 }
 

@@ -96,7 +96,7 @@ export default function Home() {
             </section>
 
             {/* Trusted by */}
-            <Section className="overflow-hidden">
+            <Section className="overflow-hidden pt-10 pb-8 sm:pt-12 sm:pb-10">
                 <Container className="grid gap-6 md:grid-cols-2">
                     <H2>Trusted by 100+ companies around the world</H2>
                     <Lead>
