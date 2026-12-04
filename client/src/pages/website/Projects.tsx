@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import PageBanner from '../../components/website/PageBanner';
 import { Container, Section, SectionIntro } from '../../components/website/ui';
 import useApi from '../../hooks/useApi';
@@ -10,6 +10,21 @@ type Filter = 'all' | number;
 export default function Projects() {
     const { data, loading } = useApi<ProjectsData>('/projects');
     const [active, setActive] = useState<Filter>('all');
+    const [displayed, setDisplayed] = useState<Filter>('all');
+    const switching = active !== displayed;
+
+    useEffect(() => {
+        if (active === displayed) return;
+        // Keep the outgoing projects mounted until the fade finishes. A new selection
+        // cancels this timer so rapid clicks always settle on the latest category.
+        const timer = window.setTimeout(() => setDisplayed(active), 200);
+        return () => window.clearTimeout(timer);
+    }, [active, displayed]);
+
+    const selectTab = (id: Filter) => {
+        setActive(id);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setDisplayed(id);
+    };
 
     const projects = useMemo(() => data?.projects ?? [], [data]);
     const categories = useMemo(() => {
@@ -18,7 +33,7 @@ export default function Projects() {
         return [...map];
     }, [projects]);
 
-    const visible = active === 'all' ? projects : projects.filter((p) => p.category_id === active);
+    const visible = displayed === 'all' ? projects : projects.filter((p) => p.category_id === displayed);
     const tabs: Array<[Filter, string]> = [['all', 'All Projects'], ...categories];
 
     return (
@@ -35,10 +50,12 @@ export default function Projects() {
                                 key={id}
                                 type="button"
                                 role="tab"
+                                id={`project-tab-${id}`}
+                                aria-controls="project-panel"
                                 aria-selected={active === id}
-                                onClick={() => setActive(id)}
+                                onClick={() => selectTab(id)}
                                 className={cn(
-                                    'rounded-md px-4 py-2 text-white transition-colors',
+                                    'cursor-pointer rounded-md px-4 py-2 text-white transition-colors',
                                     active === id ? 'bg-brand' : 'hover:text-brand',
                                 )}
                             >
@@ -47,12 +64,21 @@ export default function Projects() {
                         ))}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap justify-center gap-6" role="tabpanel">
+                    <div
+                        id="project-panel"
+                        className={cn(
+                            'mt-4 flex flex-wrap justify-center gap-6 transition-opacity duration-200 ease-in-out motion-reduce:transition-none',
+                            switching ? 'pointer-events-none opacity-0' : 'opacity-100',
+                        )}
+                        role="tabpanel"
+                        aria-labelledby={`project-tab-${displayed}`}
+                        aria-busy={switching}
+                    >
                         {visible.map((p) => (
                             <div key={p.id} className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]">
                                 <div className="mb-4 text-center">
                                     <h3 className="text-xl font-medium text-white">{p.heading}</h3>
-                                    {active === 'all' && <p className="text-sm text-white">({p.category_name})</p>}
+                                    {displayed === 'all' && <p className="text-sm text-white">({p.category_name})</p>}
                                 </div>
                                 <div className="group relative mx-auto mb-5 size-[300px] overflow-hidden">
                                     {/* Scroll with transform (GPU-composited) rather than object-position, which repaints every frame. */}
