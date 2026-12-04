@@ -4,6 +4,7 @@ import { uploadUrl } from '../../utils/helpers';
 
 const ROTATION_INTERVAL = 2400;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+const DESKTOP = '(min-width: 62rem)';
 
 export default function LogoSlider({ items }: { items: Logo[] }) {
     // Both former marquee rows feed the same slider; show each uploaded logo once.
@@ -18,13 +19,24 @@ function LogoRotation({ logos }: { logos: Logo[] }) {
     const [round, setRound] = useState(0);
     const [hovered, setHovered] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
-    const slotCount = Math.min(4, logos.length);
+    const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
+    const slotCount = Math.min(desktop ? 6 : 4, logos.length);
     const canRotate = logos.length > slotCount;
     const stopped = hovered || reducedMotion;
 
     useEffect(() => {
         const query = window.matchMedia(REDUCED_MOTION);
         const update = () => setReducedMotion(query.matches);
+        query.addEventListener('change', update);
+        return () => query.removeEventListener('change', update);
+    }, []);
+
+    useEffect(() => {
+        const query = window.matchMedia(DESKTOP);
+        const update = () => {
+            setDesktop(query.matches);
+            setRound(0);
+        };
         query.addEventListener('change', update);
         return () => query.removeEventListener('change', update);
     }, []);
@@ -38,7 +50,7 @@ function LogoRotation({ logos }: { logos: Logo[] }) {
     return (
         <div className="mt-5 sm:mt-6" role="region" aria-label="Trusted companies">
             {reducedMotion ? (
-                <ul className="grid grid-cols-2 items-center gap-4 py-2 sm:grid-cols-4">
+                <ul className="grid grid-cols-2 items-center gap-4 py-2 sm:grid-cols-4 lg:grid-cols-6">
                     {logos.map((logo) => (
                         <li key={logo.id} className="flex justify-center">
                             <img src={uploadUrl(logo.image)} alt={logo.heading} className="h-auto w-auto max-w-full object-contain" />
