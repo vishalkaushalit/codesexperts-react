@@ -1,8 +1,9 @@
 import Testimonials from '../../components/website/Testimonials';
+import LogoSlider from '../../components/website/LogoSlider';
 import { ButtonLink, Card, CardTitle, Container, Decor, H2, Lead, Section } from '../../components/website/ui';
 import useApi from '../../hooks/useApi';
-import type { HomeData, Logo } from '../../types/models';
-import { cn, publicAsset, uploadUrl } from '../../utils/helpers';
+import type { HomeData } from '../../types/models';
+import { cn, publicAsset } from '../../utils/helpers';
 
 const img = (name: string) => publicAsset(`assets/images/${name}`);
 
@@ -46,32 +47,6 @@ const OFFERS = [
     },
 ];
 
-function Marquee({ items = [], direction }: { items?: Logo[]; direction: 'left' | 'right' }) {
-    const logos = items.filter((i) => i.image);
-    if (!logos.length) return null;
-    return (
-        <div className="group mt-12 w-full overflow-hidden">
-            <div
-                className={cn(
-                    'flex w-max gap-10 group-hover:[animation-play-state:paused] motion-reduce:animate-none',
-                    direction === 'left' ? 'animate-marquee-left' : 'animate-marquee-right',
-                )}
-            >
-                {[...logos, ...logos].map((item, i) => (
-                    <img
-                        key={`${item.id}-${i}`}
-                        src={uploadUrl(item.image)}
-                        className="mx-3 max-w-none"
-                        alt={i < logos.length ? item.heading : ''}
-                        title={item.heading}
-                        aria-hidden={i >= logos.length || undefined}
-                    />
-                ))}
-            </div>
-        </div>
-    );
-}
-
 export default function Home() {
     const { data } = useApi<HomeData>('/home');
 
@@ -80,8 +55,8 @@ export default function Home() {
             {/* Hero */}
             <section
                 className={cn(
-                    'relative isolate h-[500px] overflow-hidden bg-(image:--hero) bg-cover bg-right bg-no-repeat py-[70px] sm:h-[530px] md:h-[500px] md:bg-left xl:h-[565px]',
-                    '2xl:h-[700px] 2xl:bg-(image:--hero-wide) 2xl:bg-center 3xl:h-[45vh]',
+                    'relative isolate h-125 overflow-hidden bg-(image:--hero) bg-cover bg-right bg-no-repeat py-[70px] sm:h-[530px] md:h-125 md:bg-left xl:h-[565px]',
+                    '2xl:h-175 2xl:bg-(image:--hero-wide) 2xl:bg-center 3xl:h-[45vh]',
                 )}
                 style={{ ['--hero' as string]: `url(${img('home_bg.webp')})`, ['--hero-wide' as string]: `url(${img('home_bg2.webp')})` }}
             >
@@ -91,7 +66,7 @@ export default function Home() {
                 />
                 <Decor
                     src={img('icons/marble.webp')}
-                    className="-right-[5%] -bottom-[20%] hidden size-[200px] animate-spin-slower object-contain sm:block xl:size-[250px] 2xl:size-100 3xl:-bottom-[250px] 3xl:size-[500px]"
+                    className="right-[-5%] bottom-[-20%] hidden size-50 animate-spin-slower object-contain sm:block xl:size-[250px] 2xl:size-100 3xl:-bottom-[250px] 3xl:size-125"
                 />
                 <Container className="h-full">
                     <div className="mt-6 grid h-full items-center gap-6 md:grid-cols-2">
@@ -131,8 +106,9 @@ export default function Home() {
                         digital success stories.
                     </Lead>
                 </Container>
-                <Marquee items={data?.leftMarquee} direction="left" />
-                <Marquee items={data?.rightMarquee} direction="right" />
+                <Container>
+                    <LogoSlider items={[...(data?.leftMarquee ?? []), ...(data?.rightMarquee ?? [])]} />
+                </Container>
             </Section>
 
             {/* We offer */}
@@ -176,11 +152,11 @@ export default function Home() {
             <Section className="relative isolate overflow-hidden">
                 <Decor
                     src={img('icons/green_marble.webp')}
-                    className="top-[50px] -left-[30px] size-[100px] animate-spin-slower object-contain sm:top-0 sm:-left-[50px] sm:size-[150px] lg:top-[100px] lg:-left-[100px] lg:size-[200px] xl:-left-[150px] xl:size-[300px]"
+                    className="top-[50px] -left-[30px] size-[100px] animate-spin-slower object-contain sm:top-0 sm:-left-[50px] sm:size-[150px] lg:top-[100px] lg:-left-[100px] lg:size-50 xl:-left-[150px] xl:size-[300px]"
                 />
                 <Decor
                     src={img('icons/green_marble.webp')}
-                    className="-right-[50px] -bottom-[50px] size-[150px] animate-spin-slow object-cover lg:-bottom-[70px] lg:size-[200px] 2xl:-right-[100px] 2xl:bottom-0"
+                    className="-right-[50px] -bottom-[50px] size-[150px] animate-spin-slow object-cover lg:-bottom-[70px] lg:size-50 2xl:-right-[100px] 2xl:bottom-0"
                 />
                 <Container className="grid items-center gap-6 md:grid-cols-2">
                     <img className="w-full" src={img('why_choose_us.webp')} alt="" loading="lazy" />

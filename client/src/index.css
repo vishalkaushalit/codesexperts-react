@@ -20,8 +20,6 @@
     --animate-spin-slow: spin 20s linear infinite;
     --animate-spin-slower: spin 40s linear infinite;
     --animate-float: float 2s linear infinite;
-    --animate-marquee-left: marquee-left 25s linear infinite;
-    --animate-marquee-right: marquee-right 25s linear infinite;
 
     @keyframes float {
         0%,
@@ -32,22 +30,72 @@
             transform: translateY(-30px);
         }
     }
-    @keyframes marquee-left {
-        from {
-            transform: translateX(0);
-        }
-        to {
-            transform: translateX(-50%);
-        }
+}
+
+/* Fixed logo slots roll upward in a staggered sequence, as in the reference. */
+.logo-slider-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--logo-mobile-columns), minmax(0, 1fr));
+    column-gap: 2rem;
+}
+
+.logo-slider-slot {
+    position: relative;
+    height: 6rem;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+
+.logo-slider-slot,
+.logo-slider-frame,
+.logo-slider-image {
+    animation-play-state: inherit;
+}
+
+.logo-slider-image {
+    position: absolute;
+    inset: 0;
+    width: min(100%, 10rem);
+    height: 2.5rem;
+    margin: auto;
+    object-fit: contain;
+}
+
+.logo-slider-in,
+.logo-slider-out {
+    animation-duration: 650ms;
+    animation-delay: var(--logo-delay);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+}
+
+.logo-slider-in {
+    animation-name: logo-slide-in;
+}
+
+.logo-slider-out {
+    animation-name: logo-slide-out;
+}
+
+@keyframes logo-slide-in {
+    from { opacity: 0; transform: translateY(100%); filter: blur(4px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes logo-slide-out {
+    from { opacity: 1; transform: translateY(0); filter: blur(0); }
+    to { opacity: 0; transform: translateY(-100%); filter: blur(4px); }
+}
+
+@media (width >= 36rem) {
+    .logo-slider-grid {
+        grid-template-columns: repeat(var(--logo-columns), minmax(0, 1fr));
     }
-    @keyframes marquee-right {
-        from {
-            transform: translateX(-50%);
-        }
-        to {
-            transform: translateX(0);
-        }
-    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-slider-in { animation: none; }
+    .logo-slider-out { display: none; }
 }
 
 /* Same widths as Bootstrap's .container (540 / 720 / 960 / 1140 / 1320). */
