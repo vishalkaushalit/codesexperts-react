@@ -2,7 +2,7 @@ import { Container, Section, SectionIntro } from './ui';
 
 const STATS = [
     ['4+', 'Years of Excellence'],
-    ['100+', 'Clients Served'],
+    ['50+', 'Clients Served'],
     ['50+', 'Projects Completed'],
     ['6+', 'Countries Served'],
 ] as const;

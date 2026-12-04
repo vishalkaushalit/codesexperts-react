@@ -98,11 +98,11 @@ export default function Home() {
             {/* Trusted by */}
             <Section className="overflow-hidden pt-10 pb-8 sm:pt-12 sm:pb-10">
                 <Container className="grid gap-6 md:grid-cols-2">
-                    <H2>Trusted by 100+ companies around the world</H2>
+                    <H2>Trusted by 50+ companies around the world</H2>
                     <Lead>
                         Over the years, CodesExperts has partnered with startups, enterprises, and global brands to deliver innovative digital solutions.
                         Our commitment to quality, creativity, and results has earned us the trust of businesses across diverse industries worldwide.
-                        From web development and e-commerce to digital marketing and design, we continue to empower 200+ companies in building their
+                        From web development and e-commerce to digital marketing and design, we continue to empower 50+ companies in building their
                         digital success stories.
                     </Lead>
                 </Container>
