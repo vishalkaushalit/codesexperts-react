@@ -57,12 +57,14 @@ Set `NODE_ENV=production` along with the variables above. Put the app behind HTT
 ```
 client/src/
   main.tsx, App.tsx
-  routes/        AppRoutes.tsx (all URLs), ProtectedRoute.tsx
+  routes/        AppRoutes.tsx, AdminRoutes.tsx, ProtectedRoute.tsx
   layouts/       WebsiteLayout.tsx, AdminLayout.tsx
   pages/website/ Home, About, Services, WebDevelopment, Projects, Contact, …
-  pages/admin/   Login, Dashboard, ResourceList, ResourceForm, Settings, Profile
+  pages/admin/   One folder per admin section, including dashboard, login, settings and profile
+    projects/    index.tsx, add.tsx, edit.tsx, config.ts
   components/    common/ (Carousel, Accordion, RichText), website/, admin/
-  config/        adminResources.ts (columns + form fields for every admin table)
+    admin/crud/  Shared list, table, form and resource types
+  config/        adminResources.ts (sections used by the routes and sidebar)
   services/      api.ts
   hooks/, context/, types/, data/, utils/
 server/src/
@@ -75,10 +77,15 @@ server/src/
 
 ### Adding a field or an admin table
 
-1. Server: add the column's validation in `server/src/resources/definitions.ts`.
-2. Client: add the column and form field in `client/src/config/adminResources.ts`.
+For a new field, update the validation rules in `server/src/resources/definitions.ts` and the fields and columns in `client/src/pages/admin/<section>/config.ts`.
 
-The list page, form, validation messages and image upload all work from these two files.
+For a new section, follow the structure of `client/src/pages/admin/projects/`. Use the server resource key as the folder name and the `resource` value in `config.ts`. Register the section in `client/src/config/adminResources.ts` to include it in both the sidebar and the routes.
+
+| File | Admin URL |
+| --- | --- |
+| `index.tsx` | `/admin/projects` |
+| `add.tsx` | `/admin/projects/new` |
+| `edit.tsx` | `/admin/projects/:id/edit` |
 
 ## Scripts
 

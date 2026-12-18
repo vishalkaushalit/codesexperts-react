@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { all, collection, noId, one } from '../config/db.ts';
+import { projectCategoryLookup } from '../resources/definitions.ts';
 import type { MetaTag, Setting } from '../types.ts';
 
 export async function home(_req: Request, res: Response) {
@@ -29,14 +30,13 @@ export async function webDevelopment(_req: Request, res: Response) {
 }
 
 export async function projects(_req: Request, res: Response) {
-    // Inner join: projects whose category no longer exists are left out.
+    // Show each project once, provided it has at least one existing category.
     const rows = await (await collection('projects'))
         .aggregate([
             { $sort: { id: -1 } },
-            { $lookup: { from: 'project_category', localField: 'category', foreignField: 'id', as: 'cat' } },
-            { $unwind: '$cat' },
-            { $set: { category_name: '$cat.category_name', category_id: '$cat.id' } },
-            { $project: { ...noId, cat: 0 } },
+            projectCategoryLookup,
+            { $match: { 'categories.0': { $exists: true } } },
+            { $project: noId },
         ])
         .toArray();
     res.json({ projects: rows });

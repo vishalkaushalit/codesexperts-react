@@ -29,11 +29,13 @@ export default function Projects() {
     const projects = useMemo(() => data?.projects ?? [], [data]);
     const categories = useMemo(() => {
         const map = new Map<number, string>();
-        projects.forEach((p) => p.category_id != null && !map.has(p.category_id) && map.set(p.category_id, p.category_name ?? ''));
+        for (const project of projects) {
+            for (const category of project.categories) map.set(category.id, category.name);
+        }
         return [...map];
     }, [projects]);
 
-    const visible = displayed === 'all' ? projects : projects.filter((p) => p.category_id === displayed);
+    const visible = displayed === 'all' ? projects : projects.filter((p) => p.categories.some((category) => category.id === displayed));
     const tabs: Array<[Filter, string]> = [['all', 'All Projects'], ...categories];
 
     return (
@@ -78,7 +80,7 @@ export default function Projects() {
                             <div key={p.id} className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]">
                                 <div className="mb-4 text-center">
                                     <h3 className="text-xl font-medium text-white">{p.heading}</h3>
-                                    {displayed === 'all' && <p className="text-sm text-white">({p.category_name})</p>}
+                                    {displayed === 'all' && <p className="text-sm text-white">({p.categories.map((category) => category.name).join(', ')})</p>}
                                 </div>
                                 <div className="group relative mx-auto mb-5 size-[300px] overflow-hidden">
                                     {/* Scroll with transform (GPU-composited) rather than object-position, which repaints every frame. */}

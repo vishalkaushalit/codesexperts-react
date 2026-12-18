@@ -3,7 +3,7 @@ import type { Rule, Rules } from '../utils/validate.ts';
 
 /**
  * Admin-managed collections (named after the old MySQL tables). The generic resource controller uses these to list / create / update / delete.
- * Keep the keys in sync with client/src/config/adminResources.ts.
+ * Each key matches the resource in client/src/pages/admin/<section>/config.ts.
  */
 export interface ResourceDefinition {
     table: string;
@@ -27,6 +27,17 @@ export interface ResourceDefinition {
 
 const text = (label: string, max = 255, required = true): Rule => ({ label, required, max });
 
+// MongoDB matches both legacy scalar IDs and arrays without duplicating projects.
+export const projectCategoryLookup = {
+    $lookup: {
+        from: 'project_category',
+        localField: 'category',
+        foreignField: 'id',
+        pipeline: [{ $sort: { id: 1 } }, { $project: { _id: 0, id: 1, name: '$category_name' } }],
+        as: 'categories',
+    },
+};
+
 export const resources: Record<string, ResourceDefinition> = {
     'logo-slider': {
         table: 'logoSlider',
@@ -43,16 +54,15 @@ export const resources: Record<string, ResourceDefinition> = {
         table: 'projects',
         searchFields: ['heading'],
         sort: { id: -1 },
-        // Left join: show the category name, but keep projects whose category is missing.
         listStages: [
-            { $lookup: { from: 'project_category', localField: 'category', foreignField: 'id', as: 'cat' } },
-            { $set: { category_name: { $first: '$cat.category_name' } } },
-            { $project: { cat: 0 } },
+            projectCategoryLookup,
+            { $set: { category_names: '$categories.name' } },
+            { $project: { categories: 0 } },
         ],
         image: { dir: 'projectImages', required: true },
         fields: {
             heading: text('heading'),
-            category: { label: 'category', required: true, type: 'integer', exists: 'project_category' },
+            category: { label: 'category', required: true, type: 'idList', exists: 'project_category' },
         },
     },
 
@@ -61,8 +71,7 @@ export const resources: Record<string, ResourceDefinition> = {
         searchFields: ['category_name'],
         sort: { id: 1 },
         fields: { category_name: text('category name') },
-        // The website only shows projects whose category exists, so deleting a used category would hide them.
-        guardDelete: { table: 'projects', column: 'category', message: 'This category is used by %d project(s). Move or delete them first.' },
+        guardDelete: { table: 'projects', column: 'category', message: 'This category is used by %d project(s). Remove it from those projects first.' },
     },
 
     services: {

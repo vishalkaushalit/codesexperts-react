@@ -3,7 +3,7 @@ import { HttpError, validationError, type FieldErrors } from './http.ts';
 export interface Rule {
     label?: string;
     required?: boolean;
-    type?: 'string' | 'email' | 'url' | 'boolean' | 'integer';
+    type?: 'string' | 'email' | 'url' | 'boolean' | 'integer' | 'idList';
     max?: number;
     min?: number;
     in?: readonly string[];
@@ -14,7 +14,7 @@ export interface Rule {
 }
 
 export type Rules = Record<string, Rule>;
-export type Clean = Record<string, string | number | boolean | null>;
+export type Clean = Record<string, string | number | number[] | boolean | null>;
 
 /** Minimal Laravel-like validator. Returns cleaned data or throws a 422 HttpError. */
 export function validate(body: unknown, rules: Rules): Clean {
@@ -29,6 +29,16 @@ export function validate(body: unknown, rules: Rules): Clean {
 
         if (rule.type === 'boolean') {
             data[field] = raw === true || raw === 'true' || raw === '1' || raw === 1 || raw === 'on';
+            continue;
+        }
+
+        if (rule.type === 'idList') {
+            // A single multipart value arrives as a string, repeated values as an array.
+            const values = Array.isArray(raw) ? raw : raw == null || raw === '' ? [] : [raw];
+            const ids = values.map((v) => typeof v === 'string' && /^\d+$/.test(v.trim()) ? Number(v) : v);
+            if (rule.required && !ids.length) fail(field, `Select at least one ${label}.`);
+            else if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) fail(field, `The selected ${label} is invalid.`);
+            else data[field] = [...new Set(ids)];
             continue;
         }
 

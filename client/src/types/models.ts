@@ -45,9 +45,7 @@ export interface Project extends Timestamps {
     id: number;
     image: string | null;
     heading: string;
-    category: number | string | null;
-    category_name: string | null;
-    category_id?: number;
+    categories: Array<{ id: number; name: string }>;
 }
 
 export interface BlogPost extends Timestamps {

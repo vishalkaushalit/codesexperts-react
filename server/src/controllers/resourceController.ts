@@ -45,9 +45,11 @@ async function validated(def: ResourceDefinition, req: ResourceRequest, existing
     }
 
     for (const [field, rule] of Object.entries(fields)) {
-        if (rule.exists && data[field] != null) {
-            const found = await one(rule.exists, { id: data[field] }, { id: 1 });
-            if (!found) errors[field] = [`The selected ${rule.label} is invalid.`];
+        const value = data[field];
+        if (rule.exists && value != null) {
+            const ids = Array.isArray(value) ? value : [Number(value)];
+            const found = await (await collection(rule.exists)).countDocuments({ id: { $in: ids } });
+            if (found !== ids.length) errors[field] = [`The selected ${rule.label} is invalid.`];
         }
     }
     for (const field of def.unique ?? []) {
