@@ -8,6 +8,8 @@ import type { Rule, Rules } from '../utils/validate.ts';
 export interface ResourceDefinition {
     table: string;
     sort: Sort;
+    /** Text fields searched by the admin list. */
+    searchFields?: string[];
     /** Extra aggregation stages for the list view (e.g. a $lookup), run after paging. */
     listStages?: Document[];
     /** Stored under uploads/<dir>/ and saved in the `image` column. */
@@ -28,6 +30,7 @@ const text = (label: string, max = 255, required = true): Rule => ({ label, requ
 export const resources: Record<string, ResourceDefinition> = {
     'logo-slider': {
         table: 'logoSlider',
+        searchFields: ['heading', 'direction'],
         sort: { id: -1 },
         image: { dir: 'logoSliderImages', required: true },
         fields: {
@@ -38,6 +41,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     projects: {
         table: 'projects',
+        searchFields: ['heading'],
         sort: { id: -1 },
         // Left join: show the category name, but keep projects whose category is missing.
         listStages: [
@@ -54,6 +58,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     'project-categories': {
         table: 'project_category',
+        searchFields: ['category_name'],
         sort: { id: 1 },
         fields: { category_name: text('category name') },
         // The website only shows projects whose category exists, so deleting a used category would hide them.
@@ -62,6 +67,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     services: {
         table: 'services',
+        searchFields: ['heading', 'slug', 'description'],
         sort: { id: -1 },
         image: { dir: 'servicesImages', required: true },
         fields: {
@@ -79,6 +85,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     'web-services': {
         table: 'webServices',
+        searchFields: ['heading', 'description'],
         sort: { id: -1 },
         image: { dir: 'webServicesImages', required: true },
         fields: {
@@ -89,6 +96,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     'web-technologies': {
         table: 'webTechnology',
+        searchFields: ['heading'],
         sort: { id: -1 },
         image: { dir: 'webTechnologyImages', required: true, allowSvg: true },
         fields: { heading: text('heading') },
@@ -96,6 +104,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     testimonials: {
         table: 'testimonial',
+        searchFields: ['name', 'profile', 'description'],
         sort: { id: -1 },
         image: { dir: 'testimonialImages', required: true },
         fields: {
@@ -107,6 +116,7 @@ export const resources: Record<string, ResourceDefinition> = {
 
     policies: {
         table: 'policy',
+        searchFields: ['name', 'description'],
         sort: { id: -1 },
         fields: {
             name: text('name'),

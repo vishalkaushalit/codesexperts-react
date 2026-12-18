@@ -3,8 +3,9 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import Pagination from '../../components/admin/Pagination';
 import PageHeader from '../../components/admin/PageHeader';
+import SearchInput from '../../components/admin/SearchInput';
 import { Badge, Button, ButtonLink, Card, LoadingBlock, type Flash } from '../../components/admin/ui';
-import { adminResources, type Column } from '../../config/adminResources';
+import { adminResources, WEBSITE_CONTENT, type Column } from '../../config/adminResources';
 import useApi from '../../hooks/useApi';
 import { api } from '../../services/api';
 import type { Paginated, Row } from '../../types/models';
@@ -41,11 +42,29 @@ export default function ResourceList() {
     const config = adminResources[resource];
     const [params, setParams] = useSearchParams();
     const page = Math.max(1, Number(params.get('page')) || 1);
-    const { data, error, loading, reload } = useApi<Paginated<Row>>(config ? `/admin/${resource}?page=${page}` : null);
+    const searchable = WEBSITE_CONTENT.includes(resource);
+    const search = searchable ? params.get('search') ?? '' : '';
+    const query = new URLSearchParams({ page: String(page) });
+    if (search.trim()) query.set('search', search.trim());
+    const { data, error, loading, reload } = useApi<Paginated<Row>>(config ? `/admin/${resource}?${query}` : null);
     const [flash, setFlash] = useState<Flash | null>(null);
     const [deleting, setDeleting] = useState<number | null>(null);
 
     if (!config) return <Navigate to="/admin" replace />;
+
+    const changePage = (next: number) => {
+        const nextParams = new URLSearchParams(params);
+        nextParams.set('page', String(next));
+        setParams(nextParams);
+    };
+
+    const changeSearch = (value: string) => {
+        const nextParams = new URLSearchParams(params);
+        nextParams.delete('page');
+        if (value) nextParams.set('search', value);
+        else nextParams.delete('search');
+        setParams(nextParams, { replace: true });
+    };
 
     const remove = async (row: Row) => {
         const name = String(row.heading ?? row.name ?? row.category_name ?? row.page_name ?? row.email ?? `#${row.id}`);
@@ -55,7 +74,7 @@ export default function ResourceList() {
             const res = await api.delete<{ message: string }>(`/admin/${resource}/${row.id}`);
             setFlash({ type: 'success', message: res.message });
             // Step back a page if we just deleted the last row on it.
-            if (data && data.data.length === 1 && page > 1) setParams({ page: String(page - 1) });
+            if (data && data.data.length === 1 && page > 1) changePage(page - 1);
             else reload();
         } catch (err) {
             setFlash({ type: 'error', message: (err as Error).message });
@@ -74,11 +93,14 @@ export default function ResourceList() {
                 title={config.title}
                 flash={flash}
                 actions={
-                    !config.readOnly && (
-                        <ButtonLink to={`/admin/${resource}/new`}>
-                            <Plus aria-hidden className="size-4" /> Add {config.singular.toLowerCase()}
-                        </ButtonLink>
-                    )
+                    <>
+                        {searchable && <SearchInput label={`Search ${config.title.toLowerCase()}`} value={search} onSearch={changeSearch} />}
+                        {!config.readOnly && (
+                            <ButtonLink to={`/admin/${resource}/new`}>
+                                <Plus aria-hidden className="size-4" /> Add {config.singular.toLowerCase()}
+                            </ButtonLink>
+                        )}
+                    </>
                 }
             />
 
@@ -90,17 +112,17 @@ export default function ResourceList() {
                 ) : rows.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
                         <Icon aria-hidden className="size-8 text-slate-300" />
-                        <p className="text-sm text-slate-500">
-                            {config.readOnly ? `No ${config.title.toLowerCase()} yet.` : `No ${config.title.toLowerCase()} yet. Add the first one.`}
+                        <p role="status" className="text-sm text-slate-500">
+                            {search.trim() ? 'No results found. Try a different search.' : `No ${config.title.toLowerCase()} yet.${config.readOnly ? '' : ' Add the first one.'}`}
                         </p>
-                        {!config.readOnly && (
+                        {!search.trim() && !config.readOnly && (
                             <ButtonLink to={`/admin/${resource}/new`} variant="secondary">
                                 <Plus aria-hidden className="size-4" /> Add {config.singular.toLowerCase()}
                             </ButtonLink>
                         )}
                     </div>
                 ) : (
-                    <div className={cn('overflow-x-auto', loading && 'opacity-60')}>
+                    <div className={cn('relative overflow-x-auto', loading && 'opacity-60')}>
                         <table className="w-full text-left text-sm">
                             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium tracking-wide text-slate-500 uppercase">
                                 <tr>
@@ -145,7 +167,7 @@ export default function ResourceList() {
                     </div>
                 )}
                 {data && data.total > 0 && (
-                    <Pagination page={data.page} lastPage={data.lastPage} total={data.total} perPage={data.perPage} onChange={(p) => setParams({ page: String(p) })} />
+                    <Pagination page={data.page} lastPage={data.lastPage} total={data.total} perPage={data.perPage} onChange={changePage} />
                 )}
             </Card>
         </>

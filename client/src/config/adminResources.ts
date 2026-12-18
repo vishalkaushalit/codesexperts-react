@@ -179,8 +179,10 @@ export const adminResources: Record<string, ResourceConfig> = {
     },
 };
 
+export const WEBSITE_CONTENT = ['logo-slider', 'projects', 'project-categories', 'services', 'web-services', 'web-technologies', 'testimonials', 'policies'];
+
 /** Sidebar groups (same order as the old Laravel admin). */
 export const SIDEBAR: Array<{ heading: string; items: string[] }> = [
-    { heading: 'Website content', items: ['logo-slider', 'projects', 'project-categories', 'services', 'web-services', 'web-technologies', 'testimonials', 'policies'] },
+    { heading: 'Website content', items: WEBSITE_CONTENT },
     { heading: 'SEO', items: ['meta-tags'] },
 ];

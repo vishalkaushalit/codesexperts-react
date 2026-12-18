@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { Filter } from 'mongodb';
 import { all, collection, insert, noId, one, type Row } from '../config/db.ts';
 import { resources, type ResourceDefinition } from '../resources/definitions.ts';
 import { HttpError, notFound, now, validationError, type FieldErrors } from '../utils/http.ts';
@@ -59,13 +60,29 @@ async function validated(def: ResourceDefinition, req: ResourceRequest, existing
     return data;
 }
 
+async function searchFilter(def: ResourceDefinition, query: unknown): Promise<Filter<Row>> {
+    const term = typeof query === 'string' ? query.trim().slice(0, 200) : '';
+    if (!term || !def.searchFields) return {};
+
+    const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const matches: Filter<Row>[] = def.searchFields.map((field) => ({ [field]: pattern }));
+    if (def.table === 'projects') {
+        // Resolve matching categories before paging so the list and its total agree.
+        const ids = await (await collection('project_category')).distinct('id', { category_name: pattern });
+        if (ids.length) matches.push({ category: { $in: ids } });
+    }
+    return { $or: matches };
+}
+
 export async function list(req: ResourceRequest, res: Response) {
     const def = definition(req);
     const page = Math.max(1, Number.parseInt(String(req.query.page ?? '1'), 10) || 1);
     const col = await collection(def.table);
-    const total = await col.countDocuments();
+    const filter = await searchFilter(def, req.query.search);
+    const total = await col.countDocuments(filter);
     const rows = await col
         .aggregate([
+            { $match: filter },
             { $sort: def.sort },
             { $skip: (page - 1) * PER_PAGE },
             { $limit: PER_PAGE },
